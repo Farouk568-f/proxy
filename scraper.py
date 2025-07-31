@@ -10,8 +10,15 @@ import json
 # --- الإعدادات ---
 GEMINI_API_KEY = "AIzaSyCURHZWKP9b-GvzcQX7Mn3HmowuPO3gEis"  # Your Gemini key
 HEADERS = {
-    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0.0.0 Safari/537.36',
-    'Referer': 'https://tv1.egydead.live/'
+    'User-Agent': 'Mozilla/5.0 (Linux; Android 6.0; Nexus 5 Build/MRA58N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Mobile Safari/537.36',
+    'Referer': 'https://tv1.egydead.live/',
+    'Accept': '*/*',
+    'Accept-Encoding': 'gzip, deflate, br, zstd',
+    'Accept-Language': 'en-US,en;q=0.8',
+    'Sec-Fetch-Dest': 'empty',
+    'Sec-Fetch-Mode': 'cors',
+    'Sec-Fetch-Site': 'same-origin',
+    'Sec-GPC': '1'
 }
 genai = None
 try:
@@ -179,6 +186,10 @@ def make_request(url, method='GET', data=None, verify=True): # لاحظ إضاف
     try:
         session = requests.Session()
         session.headers.update(HEADERS)
+        
+        # إضافة cookies مطابقة للموقع الأصلي
+        session.cookies.set('lang', '1', domain='.egydead.live')
+        
         if method == 'POST':
             res = session.post(url, data=data, timeout=20, verify=verify) # مرر قيمة verify هنا
         else:
