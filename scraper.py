@@ -14,7 +14,8 @@ HEADERS = {
     'Referer': 'https://tv1.egydead.live/',
     'Accept': '*/*',
     'Accept-Encoding': 'gzip, deflate, br, zstd',
-    'Accept-Language': 'en-US,en;q=0.8',
+    'Accept-Language': 'en-US,en;q=0.8,ar;q=0.6',
+    'Accept-Charset': 'utf-8',
     'Sec-Fetch-Dest': 'empty',
     'Sec-Fetch-Mode': 'cors',
     'Sec-Fetch-Site': 'same-origin',
@@ -195,6 +196,10 @@ def make_request(url, method='GET', data=None, verify=True): # لاحظ إضاف
         else:
             res = session.get(url, timeout=20, verify=verify) # ومرر قيمة verify هنا
         res.raise_for_status()
+        
+        # إصلاح encoding
+        res.encoding = 'utf-8'
+        
         return res
     except requests.exceptions.RequestException as e:
         sys.stderr.write(f"DEBUG: Request to {url} failed: {e}\n")
