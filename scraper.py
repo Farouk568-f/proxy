@@ -220,7 +220,10 @@ def extract_m3u8(server_url):
 # --- Provider Logic ---
 def search_egydead(base_query, full_query, mt, year, season, ep):
     sys.stderr.write(f"DEBUG: Attempting specific search for: '{full_query}'\n")
-    res = make_request(f"https://tv1.egydead.live/?s={quote_plus(full_query)}")
+    
+    # استخدام URL encoding صحيح
+    encoded_query = quote_plus(full_query.encode('utf-8'))
+    res = make_request(f"https://tv1.egydead.live/?s={encoded_query}")
     results = []
     if res:
         soup = BeautifulSoup(res.content, 'html.parser')
@@ -232,7 +235,8 @@ def search_egydead(base_query, full_query, mt, year, season, ep):
         aliased_query = aliases.get(base_query.lower(), base_query)
         
         sys.stderr.write(f"DEBUG: Specific search failed. Falling back to base query: '{aliased_query}'\n")
-        res = make_request(f"https://tv1.egydead.live/?s={quote_plus(aliased_query)}")
+        encoded_base_query = quote_plus(aliased_query.encode('utf-8'))
+        res = make_request(f"https://tv1.egydead.live/?s={encoded_base_query}")
         if res:
             soup = BeautifulSoup(res.content, 'html.parser')
             results = [{'title': i.find('h1').text.strip(), 'url': i.find('a')['href']} for i in soup.find_all('li', 'movieItem')]
