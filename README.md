@@ -2,11 +2,24 @@
 
 API لاستخراج روابط البث المباشر من مواقع الأفلام والمسلسلات العربية.
 
-## النشر على Vercel
+## النشر على Render (مفضل)
 
 1. قم برفع جميع الملفات إلى مستودع Git
-2. اربط المستودع بـ Vercel
+2. اربط المستودع بـ Render
 3. سيتم النشر تلقائياً
+
+### خطوات النشر على Render:
+
+1. اذهب إلى [render.com](https://render.com)
+2. سجل دخول بحساب GitHub
+3. اضغط **"New +"** ثم **"Web Service"**
+4. اختر المستودع `12spapi`
+5. املأ البيانات:
+   - **Name:** media-scraper-api
+   - **Environment:** Python 3
+   - **Build Command:** `pip install -r requirements.txt`
+   - **Start Command:** `python api/index.py`
+6. اضغط **"Create Web Service"**
 
 ## استخدام الـ API
 

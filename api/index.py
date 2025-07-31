@@ -6,6 +6,8 @@ import time
 from urllib.parse import parse_qs, urlparse
 import io
 import contextlib
+import http.server
+import socketserver
 
 # إضافة المسار الأصلي للكود
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -171,4 +173,12 @@ class handler(BaseHTTPRequestHandler):
         try:
             yield stderr_buffer
         finally:
-            sys.stderr = old_stderr 
+            sys.stderr = old_stderr
+
+# للعمل مع Render كـ web server
+if __name__ == "__main__":
+    PORT = int(os.environ.get('PORT', 8080))
+    
+    with socketserver.TCPServer(("", PORT), handler) as httpd:
+        print(f"Server running on port {PORT}")
+        httpd.serve_forever() 
