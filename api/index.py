@@ -52,7 +52,14 @@ class handler(BaseHTTPRequestHandler):
                 "stream_url": link,
                 "debug_output": stderr_output.getvalue() if stderr_output else "",
                 "timestamp": int(time.time()),
-                "note": "This link is fresh and should work immediately"
+                "note": "This link is fresh and should work immediately",
+                "vlc_tips": [
+                    "Try opening in browser first (Chrome/Firefox)",
+                    "Use VLC with custom User-Agent",
+                    "Check if your region is blocked",
+                    "Try different media players (MPV, PotPlayer)",
+                    "Some servers block VLC - try browser first"
+                ]
             }
             
             if not link:
@@ -109,7 +116,14 @@ class handler(BaseHTTPRequestHandler):
                 "stream_url": link,
                 "debug_output": stderr_output.getvalue() if stderr_output else "",
                 "timestamp": int(time.time()),
-                "note": "This link is fresh and should work immediately"
+                "note": "This link is fresh and should work immediately",
+                "vlc_tips": [
+                    "Try opening in browser first (Chrome/Firefox)",
+                    "Use VLC with custom User-Agent",
+                    "Check if your region is blocked",
+                    "Try different media players (MPV, PotPlayer)",
+                    "Some servers block VLC - try browser first"
+                ]
             }
             
             if not link:
