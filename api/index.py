@@ -2,6 +2,7 @@ from http.server import BaseHTTPRequestHandler
 import json
 import sys
 import os
+import time
 from urllib.parse import parse_qs, urlparse
 import io
 import contextlib
@@ -49,7 +50,9 @@ class handler(BaseHTTPRequestHandler):
             response_data = {
                 "success": True,
                 "stream_url": link,
-                "debug_output": stderr_output.getvalue() if stderr_output else ""
+                "debug_output": stderr_output.getvalue() if stderr_output else "",
+                "timestamp": int(time.time()),
+                "note": "This link is fresh and should work immediately"
             }
             
             if not link:
@@ -104,7 +107,9 @@ class handler(BaseHTTPRequestHandler):
             response_data = {
                 "success": True,
                 "stream_url": link,
-                "debug_output": stderr_output.getvalue() if stderr_output else ""
+                "debug_output": stderr_output.getvalue() if stderr_output else "",
+                "timestamp": int(time.time()),
+                "note": "This link is fresh and should work immediately"
             }
             
             if not link:
