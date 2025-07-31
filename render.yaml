@@ -6,4 +6,6 @@ services:
     startCommand: python api/index.py
     envVars:
       - key: PYTHON_VERSION
-        value: 3.11 
+        value: 3.11
+      - key: PYTHONUNBUFFERED
+        value: "1" 
