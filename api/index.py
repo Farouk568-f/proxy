@@ -60,8 +60,18 @@ class handler(BaseHTTPRequestHandler):
                     "Use VLC with custom User-Agent",
                     "Check if your region is blocked",
                     "Try different media players (MPV, PotPlayer)",
-                    "Some servers block VLC - try browser first"
-                ]
+                    "Some servers block VLC - try browser first",
+                    "Try using VPN if region is blocked",
+                    "Use browser developer tools to check network requests"
+                ],
+                "alternative_players": [
+                    "MPV Media Player",
+                    "PotPlayer",
+                    "VLC with custom User-Agent",
+                    "Browser (Chrome/Firefox)",
+                    "Kodi with appropriate addons"
+                ],
+                "browser_test": "Open the stream_url in your browser first to test"
             }
             
             if not link:
@@ -124,8 +134,18 @@ class handler(BaseHTTPRequestHandler):
                     "Use VLC with custom User-Agent",
                     "Check if your region is blocked",
                     "Try different media players (MPV, PotPlayer)",
-                    "Some servers block VLC - try browser first"
-                ]
+                    "Some servers block VLC - try browser first",
+                    "Try using VPN if region is blocked",
+                    "Use browser developer tools to check network requests"
+                ],
+                "alternative_players": [
+                    "MPV Media Player",
+                    "PotPlayer",
+                    "VLC with custom User-Agent",
+                    "Browser (Chrome/Firefox)",
+                    "Kodi with appropriate addons"
+                ],
+                "browser_test": "Open the stream_url in your browser first to test"
             }
             
             if not link:
