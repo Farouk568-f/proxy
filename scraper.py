@@ -1,12 +1,11 @@
-# --- هذا الملف هو الكود الأصلي الذي قدمته، مع إزالة جزء التشغيل من سطر الأوامر فقط ---
-
 import requests
 from bs4 import BeautifulSoup
 from urllib.parse import quote_plus
 import sys
 import re
-import json
+import argparse
 from difflib import SequenceMatcher
+import json
 
 # --- الإعدادات ---
 GEMINI_API_KEY = "AIzaSyCURHZWKP9b-GvzcQX7Mn3HmowuPO3gEis"  # Your Gemini key
@@ -353,7 +352,6 @@ def extract_cimawbas(url):
     return extract_m3u8(server_li['data-watch']) if server_li else None
 
 # --- Main Flow ---
-# هذه الدالة هي التي سيستدعيها الـ API
 def run_scraper(query, media_type, year, season, episode, provider_order):
     base_query = query
     full_query = base_query
@@ -367,11 +365,6 @@ def run_scraper(query, media_type, year, season, episode, provider_order):
     }
 
     for provider_id in provider_order:
-        # تأكد من أن ID المزود موجود قبل محاولة استخدامه
-        if provider_id not in fns:
-            sys.stderr.write(f"WARN: Provider ID '{provider_id}' is invalid. Skipping.\n")
-            continue
-            
         provider_name, search, navigate, extract = fns[provider_id]
         sys.stderr.write(f"\n{'='*20}\nINFO: Trying Provider: {provider_name}\n{'='*20}\n")
         
@@ -394,3 +387,29 @@ def run_scraper(query, media_type, year, season, episode, provider_order):
             sys.stderr.write(f"ERROR: Extraction phase failed for {provider_name}. Trying next...\n")
     
     return None
+
+def main():
+    parser = argparse.ArgumentParser(description="A flexible media stream scraper.")
+    parser.add_argument('--title', required=True)
+    parser.add_argument('--media-type', required=True, choices=['movie', 'tv'])
+    parser.add_argument('--year', default=None)
+    parser.add_argument('--season', default=None, type=int)
+    parser.add_argument('--episode', default=None, type=int)
+    parser.add_argument('--provider', default='1', choices=['1', '2'])
+    args = parser.parse_args()
+    
+    start_provider = args.provider
+    all_providers = ['1', '2']
+    provider_order = [start_provider] + [p for p in all_providers if p != start_provider]
+    
+    link = run_scraper(args.title, args.media_type, args.year, args.season, args.episode, provider_order)
+    
+    if link:
+        print(link)
+        sys.exit(0)
+    else:
+        sys.stderr.write("FATAL: Could not retrieve a valid stream URL from any provider.\n")
+        sys.exit(1)
+
+if __name__ == "__main__":
+    main()

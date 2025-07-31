@@ -1,61 +1,155 @@
-from fastapi import FastAPI, HTTPException, Query
-from typing import Optional, List
-from enum import Enum
-import scraper  # استيراد الملف الذي يحتوي على منطق البحث الخاص بك
+from http.server import BaseHTTPRequestHandler
+import json
+import sys
+import os
+from urllib.parse import parse_qs, urlparse
+import io
+import contextlib
 
-# تعريف أنواع الوسائط المسموح بها لتحسين التحقق من الصحة
-class MediaType(str, Enum):
-    movie = "movie"
-    tv = "tv"
+# إضافة المسار الأصلي للكود
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-# إعداد تطبيق FastAPI مع عنوان ووصف
-app = FastAPI(
-    title="Media Scraper API",
-    description="واجهة برمجة تطبيقات للعثور على روابط بث الوسائط من مزودين مختلفين.",
-    version="1.0.0",
-)
+# استيراد الكود الموجود
+from scraper import run_scraper
 
-@app.get("/search", summary="البحث عن رابط بث")
-async def search_for_stream(
-    title: str = Query(..., description="عنوان الفيلم أو المسلسل المطلوب البحث عنه"),
-    media_type: MediaType = Query(..., description="نوع الوسائط: 'movie' أو 'tv'"),
-    year: Optional[int] = Query(None, description="سنة الإصدار (اختياري)"),
-    season: Optional[int] = Query(None, description="رقم الموسم (مطلوب للمسلسلات)"),
-    episode: Optional[int] = Query(None, description="رقم الحلقة (مطلوب للمسلسلات)"),
-    providers: str = Query("1,2", description="ترتيب المزودين للبحث. مثال: '1,2' أو '2,1' حيث 1=EgyDead, 2=CimaWbas")
-):
-    """
-    ابحث عن رابط بث لفيلم أو حلقة مسلسل.
-
-    - **title**: اسم المحتوى.
-    - **media_type**: يجب أن يكون 'movie' أو 'tv'.
-    - **providers**: يمكنك تحديد ترتيب البحث، على سبيل المثال `?providers=2,1` لتجربة CimaWbas أولاً.
-    """
-    # تحويل سلسلة المزودين إلى قائمة
-    provider_order = providers.split(',')
+class handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        try:
+            # تحليل الاستعلام
+            parsed_url = urlparse(self.path)
+            query_params = parse_qs(parsed_url.query)
+            
+            # استخراج المعاملات
+            title = query_params.get('title', [None])[0]
+            media_type = query_params.get('media_type', [None])[0]
+            year = query_params.get('year', [None])[0]
+            season = query_params.get('season', [None])[0]
+            episode = query_params.get('episode', [None])[0]
+            provider = query_params.get('provider', ['1'])[0]
+            
+            # التحقق من المعاملات المطلوبة
+            if not title or not media_type:
+                self.send_error_response(400, "Missing required parameters: title and media_type")
+                return
+            
+            if media_type not in ['movie', 'tv']:
+                self.send_error_response(400, "media_type must be 'movie' or 'tv'")
+                return
+            
+            # تحويل المعاملات
+            year = int(year) if year else None
+            season = int(season) if season else None
+            episode = int(episode) if episode else None
+            
+            # تشغيل الكود الأصلي
+            with self.capture_stderr() as stderr_output:
+                link = run_scraper(title, media_type, year, season, episode, [provider, '2' if provider == '1' else '1'])
+            
+            # إعداد الاستجابة
+            response_data = {
+                "success": True,
+                "stream_url": link,
+                "debug_output": stderr_output.getvalue() if stderr_output else ""
+            }
+            
+            if not link:
+                response_data["success"] = False
+                response_data["error"] = "Could not retrieve a valid stream URL from any provider"
+            
+            self.send_json_response(response_data)
+            
+        except Exception as e:
+            self.send_error_response(500, f"Internal server error: {str(e)}")
     
-    # استدعاء الدالة الرئيسية من ملف scraper.py
-    # جميع مخرجات الطباعة (sys.stderr.write) من الكود الأصلي ستظهر في وحدة التحكم (console) الخاصة بالخادم
-    result_url = scraper.run_scraper(
-        query=title,
-        media_type=media_type.value,
-        year=year,
-        season=season,
-        episode=episode,
-        provider_order=provider_order
-    )
-
-    # إذا تم العثور على رابط، قم بإرجاعه في استجابة JSON
-    if result_url:
-        return {"status": "success", "stream_url": result_url}
-    else:
-        # إذا لم يتم العثور على رابط، أرجع خطأ 404 Not Found
-        raise HTTPException(
-            status_code=404,
-            detail="Could not find a valid stream URL from any of the specified providers."
-        )
-
-# يمكنك إضافة نقطة نهاية بسيطة للتأكد من أن الخادم يعمل
-@app.get("/", summary="التحقق من حالة الـ API")
-def read_root():
-    return {"status": "ok", "message": "Welcome to the Media Scraper API. Go to /docs for usage."}
+    def do_POST(self):
+        try:
+            # قراءة البيانات المرسلة
+            content_length = int(self.headers.get('Content-Length', 0))
+            post_data = self.rfile.read(content_length)
+            
+            # تحليل JSON
+            try:
+                data = json.loads(post_data.decode('utf-8'))
+            except json.JSONDecodeError:
+                self.send_error_response(400, "Invalid JSON data")
+                return
+            
+            # استخراج المعاملات
+            title = data.get('title')
+            media_type = data.get('media_type')
+            year = data.get('year')
+            season = data.get('season')
+            episode = data.get('episode')
+            provider = data.get('provider', '1')
+            
+            # التحقق من المعاملات المطلوبة
+            if not title or not media_type:
+                self.send_error_response(400, "Missing required parameters: title and media_type")
+                return
+            
+            if media_type not in ['movie', 'tv']:
+                self.send_error_response(400, "media_type must be 'movie' or 'tv'")
+                return
+            
+            # تحويل المعاملات
+            year = int(year) if year else None
+            season = int(season) if season else None
+            episode = int(episode) if episode else None
+            
+            # تشغيل الكود الأصلي
+            with self.capture_stderr() as stderr_output:
+                link = run_scraper(title, media_type, year, season, episode, [provider, '2' if provider == '1' else '1'])
+            
+            # إعداد الاستجابة
+            response_data = {
+                "success": True,
+                "stream_url": link,
+                "debug_output": stderr_output.getvalue() if stderr_output else ""
+            }
+            
+            if not link:
+                response_data["success"] = False
+                response_data["error"] = "Could not retrieve a valid stream URL from any provider"
+            
+            self.send_json_response(response_data)
+            
+        except Exception as e:
+            self.send_error_response(500, f"Internal server error: {str(e)}")
+    
+    def send_json_response(self, data):
+        self.send_response(200)
+        self.send_header('Content-type', 'application/json')
+        self.send_header('Access-Control-Allow-Origin', '*')
+        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+        self.end_headers()
+        self.wfile.write(json.dumps(data, ensure_ascii=False).encode('utf-8'))
+    
+    def send_error_response(self, status_code, message):
+        self.send_response(status_code)
+        self.send_header('Content-type', 'application/json')
+        self.send_header('Access-Control-Allow-Origin', '*')
+        self.end_headers()
+        error_data = {
+            "success": False,
+            "error": message
+        }
+        self.wfile.write(json.dumps(error_data, ensure_ascii=False).encode('utf-8'))
+    
+    def do_OPTIONS(self):
+        self.send_response(200)
+        self.send_header('Access-Control-Allow-Origin', '*')
+        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+        self.end_headers()
+    
+    @contextlib.contextmanager
+    def capture_stderr(self):
+        """التقاط stderr للاستخدام في الاستجابة"""
+        stderr_buffer = io.StringIO()
+        old_stderr = sys.stderr
+        sys.stderr = stderr_buffer
+        try:
+            yield stderr_buffer
+        finally:
+            sys.stderr = old_stderr 
