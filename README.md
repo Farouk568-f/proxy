@@ -1,82 +1,30 @@
-# Media Scraper API
+# Proxy
 
-API لاستخراج روابط البث المباشر من مواقع الأفلام والمسلسلات العربية.
+A Flask-based proxy server for handling M3U8 streaming files and other content with CORS support.
 
-## النشر على Render (مفضل)
+## Features
 
-1. قم برفع جميع الملفات إلى مستودع Git
-2. اربط المستودع بـ Render
-3. سيتم النشر تلقائياً
+- Proxy server for streaming content
+- M3U8 playlist modification for proper streaming
+- CORS headers support
+- User-Agent and referer spoofing
 
-### خطوات النشر على Render:
+## Usage
 
-1. اذهب إلى [render.com](https://render.com)
-2. سجل دخول بحساب GitHub
-3. اضغط **"New +"** ثم **"Web Service"**
-4. اختر المستودع `12spapi`
-5. املأ البيانات:
-   - **Name:** media-scraper-api
-   - **Environment:** Python 3
-   - **Build Command:** `pip install -r requirements.txt`
-   - **Start Command:** `python api/index.py`
-6. اضغط **"Create Web Service"**
-
-## استخدام الـ API
-
-### GET Request
-
-```
-GET /api?title=اسم_الفلم&media_type=movie&year=2023
+Run the server:
+```bash
+python 15.py
 ```
 
-### POST Request
+The server will start on port 5000. Use the `/proxy` endpoint with a `url` parameter to proxy content.
 
-```json
-POST /api
-Content-Type: application/json
+## Example
 
-{
-  "title": "اسم الفلم",
-  "media_type": "movie",
-  "year": 2023,
-  "season": 1,
-  "episode": 5,
-  "provider": "1"
-}
+```
+http://localhost:5000/proxy?url=https://example.com/stream.m3u8
 ```
 
-## المعاملات
+## Requirements
 
-- `title` (مطلوب): اسم الفلم أو المسلسل
-- `media_type` (مطلوب): نوع المحتوى - `movie` أو `tv`
-- `year` (اختياري): سنة الإنتاج
-- `season` (اختياري): رقم الموسم (للمسلسلات)
-- `episode` (اختياري): رقم الحلقة (للمسلسلات)
-- `provider` (اختياري): مزود المحتوى - `1` (EgyDead) أو `2` (CimaWbas)
-
-## الاستجابة
-
-```json
-{
-  "success": true,
-  "stream_url": "https://example.com/stream.m3u8",
-  "debug_output": "معلومات التصحيح..."
-}
-```
-
-## أمثلة الاستخدام
-
-### فيلم
-```
-GET /api?title=الأسد الملك&media_type=movie&year=2019
-```
-
-### مسلسل - حلقة محددة
-```
-GET /api?title=لعبة العرش&media_type=tv&season=1&episode=5
-```
-
-### مسلسل - الموسم كاملاً
-```
-GET /api?title=براكنغ باد&media_type=tv&season=1
-``` 
+- Flask
+- requests
