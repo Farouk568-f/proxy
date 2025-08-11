@@ -1,8 +1,22 @@
 from flask import Flask, request, Response, make_response
 import requests
 from urllib.parse import urljoin, quote
+import os
 
 app = Flask(__name__)
+
+@app.route('/')
+def home():
+    return """
+    <h1>Proxy API</h1>
+    <p>A Flask-based proxy server for handling M3U8 streaming files and other content.</p>
+    <h2>Usage:</h2>
+    <p><code>/proxy?url=https://example.com/stream.m3u8</code></p>
+    """
+
+@app.route('/health')
+def health():
+    return {"status": "healthy", "service": "proxy-api"}
 
 @app.route('/proxy')
 def proxy():
@@ -43,4 +57,5 @@ def proxy():
     return resp
 
 if __name__ == "__main__":
-    app.run(port=5000)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host='0.0.0.0', port=port, debug=False)

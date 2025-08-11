@@ -1,11 +1,9 @@
 services:
   - type: web
-    name: media-scraper-api
+    name: proxy-api
     env: python
     buildCommand: pip install -r requirements.txt
-    startCommand: python api/index.py
+    startCommand: gunicorn 15:app --bind 0.0.0.0:$PORT
     envVars:
       - key: PYTHON_VERSION
-        value: 3.11
-      - key: PYTHONUNBUFFERED
-        value: "1" 
+        value: 3.9.16
